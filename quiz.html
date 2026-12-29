@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifestyle Quiz — CampusPair</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>CampusPair</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">My Matches</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Quiz Section -->
+  <main class="quiz-wrapper">
+    <div class="container">
+
+      <div class="quiz-header">
+        <span class="eyebrow">Step 1 of 2 — Personality Profiling</span>
+        <h1>Build your roommate profile</h1>
+        <p>
+          Move each slider to match your real daily habits. Our matching engine
+          normalizes these values to pair you with compatible roommates.
+        </p>
+      </div>
+
+      <form id="quiz-form" class="quiz-grid">
+
+        <!-- Left: Questionnaire Card -->
+        <section class="card">
+
+          <!-- Hard Filter: Hostel Tier & Study Level -->
+          <div class="form-row" style="margin-bottom: 0.75rem;">
+            <div class="form-group">
+              <label for="hostel-tier">Preferred Hostel / Budget Tier</label>
+              <select id="hostel-tier" required>
+                <option value="standard">Standard Hostel (4-man)</option>
+                <option value="executive">Executive Hostel (2-man)</option>
+                <option value="off-campus">Off-Campus Shared Flat</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="department">Department</label>
+              <input
+                type="text"
+                id="department"
+                placeholder="e.g. Computer Science"
+                value="Computer Science"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Slider 1: Sleep Schedule -->
+          <div class="quiz-item">
+            <div class="quiz-item-top">
+              <span class="quiz-item-title">1. Sleep Schedule</span>
+              <span class="quiz-badge" id="label-sleep">Balanced (11 PM)</span>
+            </div>
+            <input type="range" id="sleep" min="1" max="5" step="1" value="3" />
+            <div class="slider-labels">
+              <span>1 — Early Bird (9–10 PM)</span>
+              <span>5 — Night Owl (2 AM+)</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Cleanliness -->
+          <div class="quiz-item">
+            <div class="quiz-item-top">
+              <span class="quiz-item-title">2. Cleanliness &amp; Order</span>
+              <span class="quiz-badge" id="label-cleanliness">Tidy</span>
+            </div>
+            <input type="range" id="cleanliness" min="1" max="5" step="1" value="4" />
+            <div class="slider-labels">
+              <span>1 — Relaxed / Casual</span>
+              <span>5 — Spotless Daily</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Study Environment -->
+          <div class="quiz-item">
+            <div class="quiz-item-top">
+              <span class="quiz-item-title">3. Study Environment</span>
+              <span class="quiz-badge" id="label-study">Quiet Focus</span>
+            </div>
+            <input type="range" id="study" min="1" max="5" step="1" value="2" />
+            <div class="slider-labels">
+              <span>1 — Complete Silence</span>
+              <span>5 — Group / Music OK</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Visitor Tolerance -->
+          <div class="quiz-item">
+            <div class="quiz-item-top">
+              <span class="quiz-item-title">4. Guests &amp; Visitors</span>
+              <span class="quiz-badge" id="label-guests">Occasional</span>
+            </div>
+            <input type="range" id="guests" min="1" max="5" step="1" value="2" />
+            <div class="slider-labels">
+              <span>1 — No Visitors</span>
+              <span>5 — Frequent Hangouts</span>
+            </div>
+          </div>
+
+          <!-- Slider 5: Noise Tolerance -->
+          <div class="quiz-item">
+            <div class="quiz-item-top">
+              <span class="quiz-item-title">5. Noise Tolerance</span>
+              <span class="quiz-badge" id="label-noise">Moderate</span>
+            </div>
+            <input type="range" id="noise" min="1" max="5" step="1" value="2" />
+            <div class="slider-labels">
+              <span>1 — Very Quiet</span>
+              <span>5 — Lively / Loud OK</span>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Right: Live Feature Vector & Submit -->
+        <aside class="card vector-card">
+          <h3>Live Feature Vector</h3>
+          <p>Normalized to <code>0.00 – 1.00</code> so every habit carries fair weight in K-Means clustering.</p>
+
+          <div class="vector-box" id="vector-preview">
+            sleep:       0.50<br />
+            cleanliness: 0.75<br />
+            study:       0.25<br />
+            guests:      0.25<br />
+            noise:       0.25
+          </div>
+
+          <div class="cluster-preview">
+            <small>Predicted Lifestyle Cluster</small>
+            <strong id="cluster-label">Quiet Early Riser</strong>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            Save &amp; Find My Matches
+          </button>
+
+          <div id="quiz-message" class="form-message hidden" role="alert"></div>
+        </aside>
+
+      </form>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
+</body>
+</html>

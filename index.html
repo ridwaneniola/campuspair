@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPair — Smart Roommate Matching</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>CampusPair</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how-it-works">How It Works</a>
+        <a href="quiz.html">Lifestyle Quiz</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Hero & Authentication Section -->
+  <main class="hero-section">
+    <div class="container hero-grid">
+
+      <!-- Left: Value Proposition -->
+      <section class="hero-content" id="how-it-works">
+        <span class="eyebrow">Predictive Accommodation System</span>
+        <h1 class="hero-title">
+          Live with someone who matches your <span>rhythm</span>.
+        </h1>
+        <p class="hero-subtitle">
+          Skip random hostel allocation. CampusPair uses lifestyle profiling and
+          K-Means clustering to pair students with compatible sleep schedules,
+          study habits, and cleanliness standards.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <h3>87%</h3>
+            <p>Avg. Match Harmony</p>
+          </div>
+          <div class="stat-item">
+            <h3>5 min</h3>
+            <p>Lifestyle Quiz</p>
+          </div>
+          <div class="stat-item">
+            <h3>4</h3>
+            <p>Habit Clusters</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Auth Card -->
+      <section class="card" aria-label="Authentication">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-login" role="tab" aria-selected="true">
+            Log In
+          </button>
+          <button type="button" class="tab-btn" id="tab-register" role="tab" aria-selected="false">
+            Register
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">School Email or Matric No.</label>
+            <input
+              type="text"
+              id="login-email"
+              placeholder="e.g. student@school.edu.ng"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Log In to CampusPair</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input
+              type="text"
+              id="reg-name"
+              placeholder="e.g. Adebowale Ridwan"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-matric">Matric No.</label>
+              <input
+                type="text"
+                id="reg-matric"
+                placeholder="CS/2026/001"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="reg-gender">Gender</label>
+              <select id="reg-gender" required>
+                <option value="" disabled selected>Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-email">School Email</label>
+            <input
+              type="email"
+              id="reg-email"
+              placeholder="student@school.edu.ng"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Create Password</label>
+            <input
+              type="password"
+              id="reg-password"
+              placeholder="Minimum 6 characters"
+              minlength="6"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Create Student Account</button>
+        </form>
+
+        <!-- Status Feedback -->
+        <div id="form-message" class="form-message hidden" role="alert"></div>
+
+        <p class="form-footer">
+          Hostel Coordinator? Use your admin credentials to access the allocation panel.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — CampusPair</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>CampusPair</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="quiz.html">Lifestyle Quiz</a>
+        <a href="dashboard.html">My Matches</a>
+        <a href="admin.html" style="color: var(--accent-gold);">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard-wrapper">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="dash-header">
+        <div>
+          <span class="eyebrow">Hostel Coordinator Console</span>
+          <h1>Allocation &amp; Cluster Control</h1>
+          <p>Review K-Means lifestyle clusters, auto-pair unassigned students, and monitor room harmony.</p>
+        </div>
+        <button type="button" id="rerun-btn" class="btn btn-primary" style="width: auto; margin-top: 0;">
+          Re-Run Clustering &amp; Auto-Pair
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <section class="admin-stats">
+        <div class="summary-tile">
+          <small>Total Students</small>
+          <strong id="kpi-total">0</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Campus Harmony Score</small>
+          <strong class="emerald" id="kpi-harmony">0%</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Allocated Rooms</small>
+          <strong class="gold" id="kpi-rooms">0</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Conflict Flags (&lt; 65%)</small>
+          <strong id="kpi-conflicts" style="color: #fca5a5;">0</strong>
+        </div>
+      </section>
+
+      <!-- Main Admin Two-Column Grid -->
+      <div class="admin-grid">
+
+        <!-- Left: Cluster Distribution -->
+        <section class="card">
+          <h3>Lifestyle Cluster Distribution</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Students automatically grouped by K-Means based on normalized habit vectors.
+          </p>
+          <div id="cluster-bars" class="cluster-list"></div>
+        </section>
+
+        <!-- Right: Auto-Paired Room Allocations -->
+        <section class="card">
+          <h3>Auto-Paired Room Allocations</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Respects same-gender and same-hostel-tier hard constraints before pairing.
+          </p>
+
+          <div class="table-scroll">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Pair</th>
+                  <th>Hostel Tier</th>
+                  <th>Compatibility</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="allocation-tbody">
+                <tr>
+                  <td colspan="5" style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                    Loading room allocations...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

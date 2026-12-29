@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Matches — CampusPair</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">CP</span>
+        <span>CampusPair</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="quiz.html">Edit Quiz</a>
+        <a href="dashboard.html" style="color: var(--accent-gold);">My Matches</a>
+        <a href="admin.html">Admin Portal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dashboard-wrapper">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="dash-header">
+        <div>
+          <span class="eyebrow">Step 2 of 2 — Compatibility Results</span>
+          <h1>Your Top Roommate Matches</h1>
+          <p id="welcome-subtitle">Ranked by K-Means clustering and weighted Euclidean distance.</p>
+        </div>
+        <a href="quiz.html" class="btn btn-secondary" style="width: auto;">
+          Update My Habits
+        </a>
+      </div>
+
+      <!-- Summary Metrics -->
+      <section class="summary-strip">
+        <div class="summary-tile">
+          <small>Your Lifestyle Cluster</small>
+          <strong class="gold" id="user-cluster">Balanced &amp; Flexible</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Compatible Candidates</small>
+          <strong id="match-count">0</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Requests Sent</small>
+          <strong class="emerald" id="request-count">0</strong>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="filter-bar">
+        <div class="filter-controls">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search name or department..."
+          />
+          <select id="min-score-filter">
+            <option value="0">All Match Scores</option>
+            <option value="80">80%+ High Match</option>
+            <option value="65">65%+ Good Match</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="tier-toggle" checked />
+            Same hostel tier only
+          </label>
+        </div>
+      </section>
+
+      <!-- Match Cards Container -->
+      <section id="matches-grid" class="matches-grid" aria-live="polite">
+        <div class="card empty-state">Loading your ranked matches...</div>
+      </section>
+
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
+</body>
+</html>

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "stu_01",
+    "name": "Tobi Adeyemi",
+    "department": "Computer Science",
+    "level": "ND 1",
+    "gender": "male",
+    "hostelTier": "standard",
+    "raw": { "sleep": 2, "cleanliness": 5, "study": 1, "guests": 2, "noise": 1 }
+  },
+  {
+    "id": "stu_02",
+    "name": "Chinedu Okafor",
+    "department": "Electrical Engineering",
+    "level": "ND 2",
+    "gender": "male",
+    "hostelTier": "standard",
+    "raw": { "sleep": 1, "cleanliness": 4, "study": 1, "guests": 1, "noise": 1 }
+  },
+  {
+    "id": "stu_03",
+    "name": "Ibrahim Musa",
+    "department": "Mass Communication",
+    "level": "ND 1",
+    "gender": "male",
+    "hostelTier": "standard",
+    "raw": { "sleep": 5, "cleanliness": 2, "study": 4, "guests": 5, "noise": 5 }
+  },
+  {
+    "id": "stu_04",
+    "name": "Seyi Ogunleye",
+    "department": "Accountancy",
+    "level": "ND 2",
+    "gender": "male",
+    "hostelTier": "standard",
+    "raw": { "sleep": 3, "cleanliness": 3, "study": 3, "guests": 3, "noise": 3 }
+  },
+  {
+    "id": "stu_05",
+    "name": "Daniel Bassey",
+    "department": "Software Engineering",
+    "level": "ND 1",
+    "gender": "male",
+    "hostelTier": "executive",
+    "raw": { "sleep": 4, "cleanliness": 4, "study": 2, "guests": 2, "noise": 2 }
+  },
+  {
+    "id": "stu_06",
+    "name": "Femi Balogun",
+    "department": "Business Admin",
+    "level": "ND 2",
+    "gender": "male",
+    "hostelTier": "executive",
+    "raw": { "sleep": 5, "cleanliness": 3, "study": 5, "guests": 4, "noise": 4 }
+  },
+  {
+    "id": "stu_07",
+    "name": "Kolawole Ajayi",
+    "department": "Statistics",
+    "level": "ND 1",
+    "gender": "male",
+    "hostelTier": "standard",
+    "raw": { "sleep": 2, "cleanliness": 4, "study": 2, "guests": 2, "noise": 2 }
+  },
+  {
+    "id": "stu_08",
+    "name": "Uche Eze",
+    "department": "Computer Science",
+    "level": "ND 2",
+    "gender": "male",
+    "hostelTier": "off-campus",
+    "raw": { "sleep": 3, "cleanliness": 4, "study": 2, "guests": 3, "noise": 2 }
+  },
+  {
+    "id": "stu_09",
+    "name": "Aisha Bello",
+    "department": "Biochemistry",
+    "level": "ND 1",
+    "gender": "female",
+    "hostelTier": "standard",
+    "raw": { "sleep": 1, "cleanliness": 5, "study": 1, "guests": 1, "noise": 1 }
+  },
+  {
+    "id": "stu_10",
+    "name": "Zainab Lawal",
+    "department": "Computer Science",
+    "level": "ND 1",
+    "gender": "female",
+    "hostelTier": "standard",
+    "raw": { "sleep": 2, "cleanliness": 4, "study": 2, "guests": 2, "noise": 2 }
+  },
+  {
+    "id": "stu_11",
+    "name": "Ngozi Nwosu",
+    "department": "Mass Communication",
+    "level": "ND 2",
+    "gender": "female",
+    "hostelTier": "standard",
+    "raw": { "sleep": 4, "cleanliness": 3, "study": 4, "guests": 5, "noise": 4 }
+  },
+  {
+    "id": "stu_12",
+    "name": "Temitope Alabi",
+    "department": "Accountancy",
+    "level": "ND 1",
+    "gender": "female",
+    "hostelTier": "executive",
+    "raw": { "sleep": 3, "cleanliness": 5, "study": 1, "guests": 2, "noise": 1 }
+  },
+  {
+    "id": "stu_13",
+    "name": "Grace Ojo",
+    "department": "Public Admin",
+    "level": "ND 2",
+    "gender": "female",
+    "hostelTier": "executive",
+    "raw": { "sleep": 4, "cleanliness": 4, "study": 3, "guests": 3, "noise": 3 }
+  },
+  {
+    "id": "stu_14",
+    "name": "Halima Sadiq",
+    "department": "Science Lab Tech",
+    "level": "ND 1",
+    "gender": "female",
+    "hostelTier": "standard",
+    "raw": { "sleep": 2, "cleanliness": 5, "study": 2, "guests": 1, "noise": 1 }
+  },
+  {
+    "id": "stu_15",
+    "name": "Blessing Akpan",
+    "department": "Business Admin",
+    "level": "ND 2",
+    "gender": "female",
+    "hostelTier": "off-campus",
+    "raw": { "sleep": 5, "cleanliness": 3, "study": 4, "guests": 4, "noise": 4 }
+  },
+  {
+    "id": "stu_16",
+    "name": "Maryam Danjuma",
+    "department": "Computer Science",
+    "level": "ND 1",
+    "gender": "female",
+    "hostelTier": "standard",
+    "raw": { "sleep": 3, "cleanliness": 4, "study": 2, "guests": 2, "noise": 2 }
+  }
+]
