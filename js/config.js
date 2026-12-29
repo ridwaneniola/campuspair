@@ -3,7 +3,7 @@
  * Loaded via CDN on every page; exposes `window.db` for Auth and PostgreSQL queries.
  */
 
-const SUPABASE_URL = "https://shepxwyuwyxqfauxmgrq.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://shepxwyuwyxqfauxmgrq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_urSehqDlO3ucc1CRqoADPg_mzQUEIkT";
 
 if (!window.supabase) {
