@@ -1,8 +1,9 @@
 /**
  * CampusPair — Live Student Match Dashboard (js/dashboard.js)
  * Pulls real student profiles and preferences from Supabase,
- * runs CampusMatcher.getRankedMatches(), and persists roommate
- * requests inside the `match_requests` table.
+ * runs CampusMatcher.getRankedMatches(), persists roommate
+ * requests inside `match_requests`, renders the QR Code Hostel Pass,
+ * and powers live in-app chat via Supabase Realtime.
  */
 
 const matchesGrid = document.getElementById("matches-grid");
@@ -147,6 +148,8 @@ function renderMatches() {
           : "Request Sent — Cancel"
         : "Send Roommate Request";
 
+      const safeName = match.name.replace(/'/g, "\\'");
+
       return `
         <article class="card match-card">
           <div class="match-top">
@@ -173,14 +176,25 @@ function renderMatches() {
             ${warningTags}
           </div>
 
-          <button
-            type="button"
-            class="btn ${isRequested ? "btn-secondary" : "btn-primary"}"
-            data-request-id="${match.id}"
-            ${reqInfo?.status === "accepted" ? "disabled" : ""}
-          >
-            ${buttonText}
-          </button>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button
+              type="button"
+              class="btn ${isRequested ? "btn-secondary" : "btn-primary"}"
+              style="flex:1;"
+              data-request-id="${match.id}"
+              ${reqInfo?.status === "accepted" ? "disabled" : ""}
+            >
+              ${buttonText}
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              style="width:auto; padding-inline:16px;"
+              onclick="openChat('${match.id}', '${safeName}')"
+            >
+              Chat
+            </button>
+          </div>
         </article>
       `;
     })
@@ -195,7 +209,118 @@ function renderMatches() {
   });
 }
 
-/** Load auth user, profiles + preferences, and sent match_requests from Supabase */
+// --- A. GENERATE QR CODE HOSTEL PASS ---
+function renderQRPass(profile, roomLabel, hostelTier) {
+  const card = document.getElementById("qr-pass-card");
+  const info = document.getElementById("qr-pass-info");
+  const box = document.getElementById("qr-code-box");
+  if (!card || !roomLabel || !window.QRCode) return;
+
+  const displayName = profile.full_name || profile.name;
+  const matricNo = profile.matric_no || profile.matricNo || "N/A";
+
+  info.textContent = `${displayName} (${matricNo}) • Room ${roomLabel} • ${hostelTier}`;
+  box.innerHTML = "";
+
+  new QRCode(box, {
+    text: JSON.stringify({
+      name: displayName,
+      matric: matricNo,
+      room: roomLabel,
+      hostel: hostelTier,
+      status: "ALLOCATED"
+    }),
+    width: 140,
+    height: 140
+  });
+
+  card.style.display = "block";
+}
+
+// --- B. LIVE SUPABASE REALTIME CHAT ---
+let activeChatUserId = null;
+let chatChannel = null;
+
+async function openChat(otherUserId, otherName) {
+  activeChatUserId = otherUserId;
+  document.getElementById("chat-title").textContent = `Chat • ${otherName}`;
+  document.getElementById("chat-modal").style.display = "block";
+
+  const myUser = await window.CampusAuth.getCurrentAuthUser();
+  if (!myUser) return;
+
+  const box = document.getElementById("chat-messages");
+  box.innerHTML = "";
+
+  // Load existing conversation
+  const { data } = await window.db
+    .from("messages")
+    .select("*")
+    .or(
+      `and(sender_id.eq.${myUser.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${myUser.id})`
+    )
+    .order("created_at", { ascending: true });
+
+  (data || []).forEach((msg) => appendMessage(msg, myUser.id));
+
+  // Subscribe to new live messages
+  if (chatChannel) window.db.removeChannel(chatChannel);
+  chatChannel = window.db
+    .channel("live-chat")
+    .on(
+      "postgres_changes",
+      { event: "INSERT", schema: "public", table: "messages" },
+      (payload) => {
+        const m = payload.new;
+        const isBetweenUs =
+          (m.sender_id === myUser.id && m.receiver_id === otherUserId) ||
+          (m.sender_id === otherUserId && m.receiver_id === myUser.id);
+        if (isBetweenUs) appendMessage(m, myUser.id);
+      }
+    )
+    .subscribe();
+}
+
+function appendMessage(msg, myId) {
+  const box = document.getElementById("chat-messages");
+  const isMe = msg.sender_id === myId;
+  const div = document.createElement("div");
+  div.style.cssText = `max-width:80%; padding:6px 10px; border-radius:8px; font-size:13px; align-self:${
+    isMe ? "flex-end" : "flex-start"
+  }; background:${isMe ? "#eab308" : "#27272a"}; color:${
+    isMe ? "#000" : "#fff"
+  };`;
+  div.textContent = msg.content;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChatMessage() {
+  const input = document.getElementById("chat-input");
+  const text = input.value.trim();
+  if (!text || !activeChatUserId) return;
+
+  const myUser = await window.CampusAuth.getCurrentAuthUser();
+  if (!myUser) return;
+
+  input.value = "";
+  const { error } = await window.db.from("messages").insert({
+    sender_id: myUser.id,
+    receiver_id: activeChatUserId,
+    content: text
+  });
+
+  if (error) {
+    alert(`Could not send message: ${error.message}`);
+  }
+}
+
+function closeChat() {
+  document.getElementById("chat-modal").style.display = "none";
+  if (chatChannel) window.db.removeChannel(chatChannel);
+}
+
+/** Load auth user, profiles + preferences, sent match_requests, and assigned room */
 async function initDashboard() {
   const authUser = await window.CampusAuth.requireAuth();
   if (!authUser) return;
@@ -204,7 +329,7 @@ async function initDashboard() {
   const { data: profiles, error: profileError } = await window.db
     .from("profiles")
     .select(
-      "id, full_name, department, level, gender, hostel_tier, preferences ( sleep, cleanliness, study, guests, noise, cluster_label )"
+      "id, full_name, matric_no, department, level, gender, hostel_tier, preferences ( sleep, cleanliness, study, guests, noise, cluster_label )"
     );
 
   if (profileError) {
@@ -229,6 +354,7 @@ async function initDashboard() {
     const studentObj = {
       id: row.id,
       name: row.full_name,
+      matricNo: row.matric_no,
       department: row.department || "Computer Science",
       level: row.level || "ND 1",
       gender: row.gender,
@@ -267,6 +393,21 @@ async function initDashboard() {
   sentRequestsMap = new Map(
     (requests || []).map((r) => [r.receiver_id, { id: r.id, status: r.status }])
   );
+
+  // 3. Check if this student has been assigned a room and render QR pass
+  const { data: assignedRoom } = await window.db
+    .from("rooms")
+    .select("room_label, hostel_tier")
+    .or(`student_a_id.eq.${authUser.id},student_b_id.eq.${authUser.id}`)
+    .maybeSingle();
+
+  if (assignedRoom && assignedRoom.room_label) {
+    renderQRPass(
+      currentUser,
+      assignedRoom.room_label,
+      assignedRoom.hostel_tier || currentUser.hostelTier
+    );
+  }
 
   userClusterEl.textContent = currentUser.clusterLabel;
   welcomeSubtitle.textContent = `Showing live matches for ${currentUser.name} (${currentUser.hostelTier} tier).`;
