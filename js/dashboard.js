@@ -3,7 +3,7 @@
  * Pulls real student profiles and preferences from Supabase,
  * runs CampusMatcher.getRankedMatches(), persists roommate
  * requests inside `match_requests`, renders the QR Code Hostel Pass,
- * and powers live in-app chat via Supabase Realtime.
+ * powers live in-app chat via Supabase Realtime, and handles logout.
  */
 
 const matchesGrid = document.getElementById("matches-grid");
@@ -418,5 +418,21 @@ async function initDashboard() {
 searchInput.addEventListener("input", renderMatches);
 minScoreFilter.addEventListener("change", renderMatches);
 tierToggle.addEventListener("change", renderMatches);
+
+const logoutBtn = document.getElementById("logout-btn");
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
+    logoutBtn.textContent = "Logging out...";
+
+    if (window.CampusAuth && typeof window.CampusAuth.signOut === "function") {
+      await window.CampusAuth.signOut();
+    } else if (window.db) {
+      await window.db.auth.signOut();
+    }
+
+    window.location.href = "index.html";
+  });
+}
 
 initDashboard();
