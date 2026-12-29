@@ -3,7 +3,8 @@
  * Pulls real student profiles and preferences from Supabase,
  * runs CampusMatcher.getRankedMatches(), persists roommate
  * requests inside `match_requests`, renders the QR Code Hostel Pass,
- * powers live in-app chat via Supabase Realtime, and handles logout.
+ * powers live in-app chat with typing indicator via Supabase Realtime,
+ * and handles logout.
  */
 
 const matchesGrid = document.getElementById("matches-grid");
@@ -36,7 +37,6 @@ async function toggleRequest(receiverId, buttonEl) {
   const existing = sentRequestsMap.get(receiverId);
 
   if (existing) {
-    // Cancel pending request
     const { error } = await window.db
       .from("match_requests")
       .delete()
@@ -51,7 +51,6 @@ async function toggleRequest(receiverId, buttonEl) {
 
     sentRequestsMap.delete(receiverId);
   } else {
-    // Insert new pending request
     const { data, error } = await window.db
       .from("match_requests")
       .insert({
@@ -237,14 +236,19 @@ function renderQRPass(profile, roomLabel, hostelTier) {
   card.style.display = "block";
 }
 
-// --- B. LIVE SUPABASE REALTIME CHAT ---
+// --- B. LIVE SUPABASE REALTIME CHAT + TYPING INDICATOR ---
 let activeChatUserId = null;
 let chatChannel = null;
+let typingTimeout = null;
+let sendTypingTimer = null;
 
 async function openChat(otherUserId, otherName) {
   activeChatUserId = otherUserId;
   document.getElementById("chat-title").textContent = `Chat • ${otherName}`;
   document.getElementById("chat-modal").style.display = "block";
+
+  const typingEl = document.getElementById("typing-indicator");
+  if (typingEl) typingEl.style.display = "none";
 
   const myUser = await window.CampusAuth.getCurrentAuthUser();
   if (!myUser) return;
@@ -263,10 +267,12 @@ async function openChat(otherUserId, otherName) {
 
   (data || []).forEach((msg) => appendMessage(msg, myUser.id));
 
-  // Subscribe to new live messages
+  // Shared channel name so both users receive each other's messages & typing events
+  const roomName = `chat-${[myUser.id, otherUserId].sort().join("-")}`;
   if (chatChannel) window.db.removeChannel(chatChannel);
+
   chatChannel = window.db
-    .channel("live-chat")
+    .channel(roomName)
     .on(
       "postgres_changes",
       { event: "INSERT", schema: "public", table: "messages" },
@@ -275,9 +281,24 @@ async function openChat(otherUserId, otherName) {
         const isBetweenUs =
           (m.sender_id === myUser.id && m.receiver_id === otherUserId) ||
           (m.sender_id === otherUserId && m.receiver_id === myUser.id);
-        if (isBetweenUs) appendMessage(m, myUser.id);
+        if (isBetweenUs) {
+          appendMessage(m, myUser.id);
+          if (m.sender_id === otherUserId && typingEl) {
+            typingEl.style.display = "none";
+          }
+        }
       }
     )
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      if (payload.userId !== otherUserId || !typingEl) return;
+      typingEl.textContent = `${otherName} is typing...`;
+      typingEl.style.display = "block";
+
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => {
+        typingEl.style.display = "none";
+      }, 2000);
+    })
     .subscribe();
 }
 
@@ -317,7 +338,32 @@ async function sendChatMessage() {
 
 function closeChat() {
   document.getElementById("chat-modal").style.display = "none";
+  const typingEl = document.getElementById("typing-indicator");
+  if (typingEl) typingEl.style.display = "none";
   if (chatChannel) window.db.removeChannel(chatChannel);
+}
+
+// Broadcast "typing" & support pressing Enter to send
+const chatInputEl = document.getElementById("chat-input");
+if (chatInputEl) {
+  chatInputEl.addEventListener("input", () => {
+    if (!chatChannel || !currentUser || sendTypingTimer) return;
+    chatChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { userId: currentUser.id }
+    });
+    sendTypingTimer = setTimeout(() => {
+      sendTypingTimer = null;
+    }, 1000);
+  });
+
+  chatInputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
 }
 
 /** Load auth user, profiles + preferences, sent match_requests, and assigned room */
@@ -341,7 +387,6 @@ async function initDashboard() {
     return;
   }
 
-  // Normalize Supabase rows into the format CampusMatcher expects
   const formattedStudents = [];
 
   for (const row of profiles || []) {
@@ -349,7 +394,7 @@ async function initDashboard() {
       ? row.preferences[0]
       : row.preferences;
 
-    if (!prefs) continue; // Skip students who haven't completed the quiz yet
+    if (!prefs) continue;
 
     const studentObj = {
       id: row.id,
@@ -376,7 +421,6 @@ async function initDashboard() {
     }
   }
 
-  // If the logged-in user hasn't taken the quiz yet, send them to quiz.html
   if (!currentUser) {
     window.location.href = "quiz.html";
     return;
