@@ -3,7 +3,7 @@
  * Pulls real student profiles and preferences from Supabase,
  * runs CampusMatcher.getRankedMatches(), persists roommate
  * requests inside `match_requests`, renders the QR Code Hostel Pass,
- * powers live in-app chat with typing indicator via Supabase Realtime,
+ * powers live in-app chat with timestamps & typing indicator via Supabase Realtime,
  * and handles logout.
  */
 
@@ -236,7 +236,7 @@ function renderQRPass(profile, roomCode, hostelTier) {
   card.style.display = "block";
 }
 
-// --- B. LIVE SUPABASE REALTIME CHAT + TYPING INDICATOR ---
+// --- B. LIVE SUPABASE REALTIME CHAT + TIMESTAMPS + TYPING INDICATOR ---
 let activeChatUserId = null;
 let chatChannel = null;
 let typingTimeout = null;
@@ -244,8 +244,8 @@ let sendTypingTimer = null;
 
 async function openChat(otherUserId, otherName) {
   activeChatUserId = otherUserId;
-  document.getElementById("chat-title").textContent = `Chat • ${otherName}`;
-  document.getElementById("chat-modal").style.display = "block";
+  document.getElementById("chat-title").textContent = otherName;
+  document.getElementById("chat-modal").classList.add("is-open");
 
   const typingEl = document.getElementById("typing-indicator");
   if (typingEl) typingEl.style.display = "none";
@@ -305,14 +305,25 @@ async function openChat(otherUserId, otherName) {
 function appendMessage(msg, myId) {
   const box = document.getElementById("chat-messages");
   const isMe = msg.sender_id === myId;
-  const div = document.createElement("div");
-  div.style.cssText = `max-width:80%; padding:6px 10px; border-radius:8px; font-size:13px; align-self:${
-    isMe ? "flex-end" : "flex-start"
-  }; background:${isMe ? "#eab308" : "#27272a"}; color:${
-    isMe ? "#000" : "#fff"
-  };`;
-  div.textContent = msg.content;
-  box.appendChild(div);
+
+  const wrap = document.createElement("div");
+  wrap.className = `chat-bubble-wrap ${isMe ? "is-me" : "is-them"}`;
+
+  const bubble = document.createElement("div");
+  bubble.className = "chat-bubble";
+  bubble.textContent = msg.content;
+
+  const time = document.createElement("span");
+  time.className = "chat-time";
+  const created = msg.created_at ? new Date(msg.created_at) : new Date();
+  time.textContent = created.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
+  wrap.appendChild(bubble);
+  wrap.appendChild(time);
+  box.appendChild(wrap);
   box.scrollTop = box.scrollHeight;
 }
 
@@ -337,7 +348,7 @@ async function sendChatMessage() {
 }
 
 function closeChat() {
-  document.getElementById("chat-modal").style.display = "none";
+  document.getElementById("chat-modal").classList.remove("is-open");
   const typingEl = document.getElementById("typing-indicator");
   if (typingEl) typingEl.style.display = "none";
   if (chatChannel) window.db.removeChannel(chatChannel);
