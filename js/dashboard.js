@@ -2,7 +2,8 @@
  * CampusPair — Live Student Match Dashboard (js/dashboard.js)
  * Pulls real student profiles and preferences from Supabase,
  * runs CampusMatcher.getRankedMatches(), persists roommate
- * requests inside `match_requests`, renders the QR Code Hostel Pass,
+ * requests inside `match_requests`, shows incoming requests with
+ * Accept/Decline actions, renders the QR Code Hostel Pass,
  * powers live in-app chat with timestamps & typing indicator via Supabase Realtime,
  * and handles logout.
  */
@@ -21,6 +22,7 @@ let allStudents = [];
 let currentUser = null;
 // Map of receiver_id -> { id, status } for requests sent by currentUser
 let sentRequestsMap = new Map();
+let incomingRequests = [];
 
 /** Pick ring color based on compatibility percentage */
 function getScoreColor(score) {
@@ -71,6 +73,95 @@ async function toggleRequest(receiverId, buttonEl) {
   }
 
   renderMatches();
+}
+
+/** Render incoming roommate requests sent TO the current user */
+function renderIncomingRequests() {
+  const section = document.getElementById("incoming-requests-section");
+  const listEl = document.getElementById("incoming-requests-list");
+  const badgeEl = document.getElementById("incoming-count-badge");
+  if (!section || !listEl || !badgeEl) return;
+
+  const pending = incomingRequests.filter((r) => r.status === "pending");
+
+  if (!incomingRequests.length) {
+    section.style.display = "none";
+    return;
+  }
+
+  section.style.display = "block";
+  badgeEl.textContent = pending.length;
+
+  listEl.innerHTML = incomingRequests
+    .map((req) => {
+      const sender = allStudents.find((s) => s.id === req.sender_id);
+      const name = sender ? sender.name : "Student";
+      const meta = sender
+        ? `${sender.department} · ${sender.level} · ${sender.hostelTier}`
+        : "Roommate candidate";
+
+      if (req.status === "accepted") {
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:#0d0d12; border:1px solid #10b981; border-radius:10px;">
+            <div>
+              <strong style="display:block;">${name}</strong>
+              <small style="color:#a1a1aa;">${meta}</small>
+            </div>
+            <span class="tag emerald">Accepted</span>
+          </div>
+        `;
+      }
+
+      if (req.status === "declined") {
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:#0d0d12; border:1px solid #27272a; border-radius:10px; opacity:0.65;">
+            <div>
+              <strong style="display:block;">${name}</strong>
+              <small style="color:#a1a1aa;">${meta}</small>
+            </div>
+            <span class="tag danger">Declined</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px; background:#0d0d12; border:1px solid #27272a; border-radius:10px;">
+          <div>
+            <strong style="display:block;">${name}</strong>
+            <small style="color:#a1a1aa;">${meta}</small>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-primary" style="width:auto; padding:8px 16px;" onclick="respondToRequest('${req.id}', 'accepted', this)">Accept</button>
+            <button type="button" class="btn btn-secondary" style="width:auto; padding:8px 16px;" onclick="respondToRequest('${req.id}', 'declined', this)">Decline</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+/** Update a match_requests row to accepted or declined */
+async function respondToRequest(requestId, newStatus, btnEl) {
+  if (!requestId || !currentUser) return;
+  if (btnEl) btnEl.disabled = true;
+
+  const { error } = await window.db
+    .from("match_requests")
+    .update({ status: newStatus })
+    .eq("id", requestId)
+    .eq("receiver_id", currentUser.id);
+
+  if (error) {
+    alert(`Could not update request: ${error.message}`);
+    if (btnEl) btnEl.disabled = false;
+    return;
+  }
+
+  incomingRequests = incomingRequests.map((r) =>
+    r.id === requestId ? { ...r, status: newStatus } : r
+  );
+
+  renderIncomingRequests();
 }
 
 /** Render habit alignment mini-bars comparing currentUser vs candidate */
@@ -377,7 +468,7 @@ if (chatInputEl) {
   });
 }
 
-/** Load auth user, profiles + preferences, sent match_requests, and assigned room */
+/** Load auth user, profiles + preferences, sent/incoming match_requests, and assigned room */
 async function initDashboard() {
   const authUser = await window.CampusAuth.requireAuth();
   if (!authUser) return;
@@ -448,6 +539,15 @@ async function initDashboard() {
   sentRequestsMap = new Map(
     (requests || []).map((r) => [r.receiver_id, { id: r.id, status: r.status }])
   );
+
+  // 2b. Fetch incoming requests sent TO this user
+  const { data: incoming } = await window.db
+    .from("match_requests")
+    .select("id, sender_id, status")
+    .eq("receiver_id", authUser.id);
+
+  incomingRequests = incoming || [];
+  renderIncomingRequests();
 
   // 3. Check if this student has been assigned a room and render QR pass
   const { data: assignedRoom } = await window.db

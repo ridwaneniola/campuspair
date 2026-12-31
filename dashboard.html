@@ -67,6 +67,15 @@
         </div>
       </section>
 
+      <!-- Incoming Roommate Requests (hidden automatically if none) -->
+      <section id="incoming-requests-section" class="card" style="display:none; margin-bottom:24px; border:1px solid rgba(234,179,8,0.45);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3 style="margin:0; color:#eab308;">Incoming Roommate Requests</h3>
+          <span id="incoming-count-badge" class="tag gold">0</span>
+        </div>
+        <div id="incoming-requests-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+
       <!-- Filter Bar -->
       <section class="filter-bar">
         <div class="filter-controls">
@@ -117,6 +126,6 @@
   <script src="js/auth.js"></script>
   <script src="js/matcher.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="js/dashboard.js?v=2"></script>
+  <script src="js/dashboard.js?v=3"></script>
 </body>
 </html>
