@@ -209,23 +209,23 @@ function renderMatches() {
 }
 
 // --- A. GENERATE QR CODE HOSTEL PASS ---
-function renderQRPass(profile, roomLabel, hostelTier) {
+function renderQRPass(profile, roomCode, hostelTier) {
   const card = document.getElementById("qr-pass-card");
   const info = document.getElementById("qr-pass-info");
   const box = document.getElementById("qr-code-box");
-  if (!card || !roomLabel || !window.QRCode) return;
+  if (!card || !roomCode || !window.QRCode) return;
 
   const displayName = profile.full_name || profile.name;
   const matricNo = profile.matric_no || profile.matricNo || "N/A";
 
-  info.textContent = `${displayName} (${matricNo}) • Room ${roomLabel} • ${hostelTier}`;
+  info.textContent = `${displayName} (${matricNo}) • Room ${roomCode} • ${hostelTier}`;
   box.innerHTML = "";
 
   new QRCode(box, {
     text: JSON.stringify({
       name: displayName,
       matric: matricNo,
-      room: roomLabel,
+      room: roomCode,
       hostel: hostelTier,
       status: "ALLOCATED"
     }),
@@ -441,14 +441,14 @@ async function initDashboard() {
   // 3. Check if this student has been assigned a room and render QR pass
   const { data: assignedRoom } = await window.db
     .from("rooms")
-    .select("room_label, hostel_tier")
+    .select("room_code, hostel_tier")
     .or(`student_a_id.eq.${authUser.id},student_b_id.eq.${authUser.id}`)
     .maybeSingle();
 
-  if (assignedRoom && assignedRoom.room_label) {
+  if (assignedRoom && assignedRoom.room_code) {
     renderQRPass(
       currentUser,
-      assignedRoom.room_label,
+      assignedRoom.room_code,
       assignedRoom.hostel_tier || currentUser.hostelTier
     );
   }
